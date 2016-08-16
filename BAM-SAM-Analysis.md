@@ -21,6 +21,7 @@ Common samtools commands are:
  + **idxstats** - Print index stats - ref seq, sequence length, number mapped/unmapped reads
  + **faidx** - Index reference FASTA sequences (required for BWA MEM alignment)
  + **flagstat** - Calculates statistics based on FLAG values
+ + **stats** - Collects statistics from BAM files (more info than flagstat)
 
 ### [Picard](http://broadinstitute.github.io/picard/)
 Picard is another set of command-line tools, created by the Broad Institute for manipulating NGS sequence data. It can handle a greater variety of files than SAMtools, but I will limit my discussion to SAM/BAM files. Their github page, linked above, has a wealth of information about tool utilization and output as well as a number of other resources. Basic picard usage comprises a call to the desired jar file and any options. This post assumes installation of picard and an environment variable $PICARD set to the directory containing all .jar files.
@@ -40,10 +41,11 @@ I'm less-familiar with bedtools and will have to update this section in the futu
 
 Tools I have used so far:
  + **intersect** - Screen for overlaps between two sets of genomic features
- + **getfasta** - Extract sequences from a FASTA file for each of the intervals defined in a BED/GFF/VCF file
+
 
 ## Sample Usage
 Below I will outline how these tools can be used for genomic analysis, in the context of my current TCR-sequencing project. 
+
 ### Summary of Project
 As part of this project, we produce FASTQ files containing sequences from t-cell beta receptor genes or synthetic templates. We currently align these sequences using a program called [MiXCR](http://mixcr.readthedocs.io/en/latest/), but would like to check the quality of these alignments using a standard alignment tool, BWA MEM. Our sequencing reads are aligned to either the human genome, mouse genome, and artificial "genome" of VDJ sequences, or an artificial "genome" of synthetic template sequences. There are a number of ways in which we need to check the alignments:
 
@@ -52,8 +54,6 @@ As part of this project, we produce FASTQ files containing sequences from t-cell
   b. How many reads aligned with their proper pairs?
   c. What are the alignment qualities in terms of mapping scores?
 
-### Sample data
-One of our qc issues is determining how well BWA MEM can properly align our reads. An easy way to do this is to check the alignments of our synthetic templates. We know the exact sequence of the synthetic templates that we spike into our samples prior to PCR and sequencing. With this information we can create a reference genome of the exact sequences we expect to find in our FASTQ files and align to them. We can also align to our VDJ "genome" (insert reason). Not only will this give us information about alignment quality, but we can also determine the mutation rate of our sequences. To follow along, clone this repo or download the alignment file. This file consists of synthetic template sequences in FASTQ format aligned to synthetic template reference sequence.
 
 ### Pipeline
 
@@ -79,12 +79,12 @@ MD5 files are created so that we can check them at any time while we transfer th
      ```
      java -jar $PICARD/BuildBamIndex.jar I=spikes_spike_1_sortsam.bam
      ```
-All of these pre-processing steps are required to delve into the alignment results more deeply.
+All of these pre-processing steps are required to delve into the alignment results more deeply. Additionally, when subsets are taken of the data, those new files will need to be indexed in order for certain tools to operate on them.
 
 #### Analysis
 
-##### Sorting by FLAG values  
-1. The second column in an alignment line from a BAM file is the FLAG entry. This is a bitwise value that includes a lot of information about the read used in the alignment and its read pair. See [here] for an explanation of how to read/compose FLAG values and [here](http://broadinstitute.github.io/picard/explain-flags.html) for a handy tool that will tell you exactly what a particular flag value means.  
+##### Subsetting by FLAG values  
+1. The second column in an alignment line from a BAM file is the FLAG entry. This is a bitwise value that includes a lot of information about the read used in the alignment and its read pair. See [here](https://ppotato.files.wordpress.com/2010/08/sam_output.pdf) for a summary of common FLAG values, and [here](http://broadinstitute.github.io/picard/explain-flags.html) for a handy tool that will tell you exactly what a particular flag value means.  
 2. `samtools view` is an easy way to sort by different FLAG values  
  * `-f INT` will output only alignments with all bits in INT present.  
  * `-F INT` will fail to output any alignments with bits present in INT.  
@@ -94,7 +94,7 @@ All of these pre-processing steps are required to delve into the alignment resul
 4. Filter reads with both pairs aligned, regardless of position, orientation, etc.:  
    `samtools view -b -F 12 -o spikes_spike_1_both_align.bam spikes_spike_1_sortsam.bam`
 5. flag value of 4 means "read unmapped", flag value of 8 means "mate unmapped", and a value of 12 means "read unmapped or mate unmapped"
-6. I filtered using a flag value of 12 because we want reads who mapped with their pairs
+6. I filtered using a flag value of 12 because we want reads who mapped with their pairs. A more stringent flag set could be 99/147 and 83/163. These require both reads to be mapped, in the correct orientation, and within the insert size.
 
 ##### Collecting Alignment Statistics
 1. BAM index stats (picard)
@@ -133,4 +133,58 @@ All of these pre-processing steps are required to delve into the alignment resul
     * Mate mapped to different chromosome
     * Mate mapped to different chromosome and mapq >= 5
 
+4. samtools stats (samtools)
+ * `samtools stats spikes_spike_1_sortsam.bam > spikes_spike_1_samstats.txt`
+ * In order to extract just the metrics, append `| grep ^SN | cut -f 2-` before writing to output
+ * Summary of notable metrics
+    * Raw sequences
+    * Forward and reverse sequences
+    * Mapped reads
+    * Reads properly paired according to flags
+    * Non-primary alignments
+    * Total length of alignment (ignores clipping)
+    * Bases mapped (ignores clipping)
+    * Bases mapped, cigar (uses clipping)
+    * Mismatches
+    * Error rate (mismatches / cigar bases mapped)
+    * Average and max length
+    * read pair orientation counts
+ * One application I used from this output is to calculate the average percent of aligned bases out of a read:
+
+    ```shell
+    cat spikes_spike_1_samstats.txt \
+    awk -F "\t" '{if ($1 == "total length:" || $1 == "bases mapped (cigar):" || $1 == "average length:") print $2}' \
+    > spikes_spike_1_pct_aligned_input.txt
+
+    cat spikes_spike_1_pct_aligned_input.txt | \
+        awk 'BEGIN{RS="";FS="\n";OFS="\t"} \
+        {avg_bases=$2/$1*$3}{pct_bases=$2/$1*100} \
+        {print "Total_bases", $1; \
+        print "Mapped_bases",$2; \
+        print "Avg_length", $3; \
+        print "Avg_aligned_bases", avg_bases; \
+        print "Avg_aligned_pct", pct_bases}' > \
+        spikes_spike_1_pct_aligned_output.txt
+    ```
+
+ * There is most likely a much better way to extract this information, but I'm unaware of it.
+
+There is a lot of redundancy in the stats files. I should pick one and stick with it for future analyses.
+
+##### Subset Alignment by region
+
+Another application is to subset all of your alignments based on a region in the reference to which they align. Specifically for this project, we can subset by the mouse TRB genes (V, D, and J) so that we can determine how much of our input was what we wanted it to be.
+
+1. The bedtools intersect is the "workhorse" of the bedtools suite. It can compare two or more alignment files and identify regions where features overlap.
+2. We can use this to subset TRB alignments from our overall alignments:
+
+    `bedtools intersect -abam DNA160609LC_mouse_56_sortsam.txt -b target_region.bed > intersect.bam`
+
+3. `-abam` specifies that the input file is a bam file
+4. `-b target_region.bed` is the file that our input will be compared against
+  * In this case, it's all of the TRB genes (V, D, and J)
+  * BED files are tab-separated files that can have various columns as long as the first three are:
+    * Location (chromosome)
+    * Start (base-pair)
+    * End (base-pair)
 
