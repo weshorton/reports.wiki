@@ -4,12 +4,12 @@
 
 The SAM (Sequence Alignment/Map) file format is a common file format output by standard nucleotide alignment programs. It is a tab-separated file with multiple sections. Of particular interest are:  
  1. The header section, which can contain information about the reference sequences/genome to which the sequencing reads were aligned.  
- 2. The alignment section, which contains information about the alignments of sequencing reads to reference sequences. Refer to the [SAM Format Specification](https://samtools.github.io/hts-specs/SAMv1.pdf) page for more details.
+ 2. The alignment section, which contains information about the alignments of sequencing reads to reference sequences. Refer to the [SAM Format Specification](https://samtools.github.io/hts-specs/SAMv1.pdf)<sup>[1]</sup> page for more details.
 
 SAM files are jam-packed with information about sequence alignments. They can be parsed easily from the command line using awk coupled with pattern-matching. In addition, a number of individuals have designed various tools specifically to parse these files and extract commonly-searched information. A few important tools to be familiar with are:  
 
-### [SAMtools](https://github.com/samtools/samtools)
-SAMtools is designed to quickly and easily process SAM and BAM files utilizing a variety of different commands. I will summarize common commands here. Further information can be found from Ethan Cerami's [BioBits blog](http://biobits.org/samtools_primer.html#UnderstandingtheSAMFormat) post and Dave Tang's [SAMtools Wiki](http://davetang.org/wiki/tiki-index.php?page_id=50) post. Basic usage comprises a samtools command and any pertinent options:  
+### [SAMtools](https://github.com/samtools/samtools)<sup>[2]</sup>
+SAMtools, created by [Genome Research Limited](http://www.sanger.ac.uk/about/who-we-are/sanger-institute/genome-research-limited), is designed to quickly and easily process SAM and BAM files utilizing a variety of different commands. I will summarize common commands here. Further information can be found from Ethan Cerami's [BioBits blog](http://biobits.org/samtools_primer.html#UnderstandingtheSAMFormat)<sup>[3]</sup> post and Dave Tang's [SAMtools Wiki](http://davetang.org/wiki/tiki-index.php?page_id=50)<sup>[4]</sup> post. Basic usage comprises a samtools command and any pertinent options:  
 
      samtools <command> [options]
 
@@ -23,8 +23,10 @@ Common samtools commands are:
  + **flagstat** - Calculates statistics based on FLAG values
  + **stats** - Collects statistics from BAM files (more info than flagstat)
 
-### [Picard](http://broadinstitute.github.io/picard/)
-Picard is another set of command-line tools, created by the Broad Institute for manipulating NGS sequence data. It can handle a greater variety of files than SAMtools, but I will limit my discussion to SAM/BAM files. Their github page, linked above, has a wealth of information about tool utilization and output as well as a number of other resources. Basic picard usage comprises a call to the desired jar file and any options. This post assumes installation of picard and an environment variable $PICARD set to the directory containing all .jar files.
+(Above paraphrased from the online [samtools manual](http://www.htslib.org/doc/samtools.html)<sup>[5]</sup>, which also contains additional information about these tools and other tools not listed here)
+
+### [Picard](http://broadinstitute.github.io/picard/)<sup>[6]</sup>
+Picard is another set of command-line tools, created by the [Broad Institute](https://www.broadinstitute.org/) for manipulating NGS sequence data. It can handle a greater variety of files than SAMtools, but I will limit my discussion to SAM/BAM files. Their github page, linked above, has a wealth of information about tool utilization and output as well as a number of other resources. Basic picard usage comprises a call to the desired jar file and any options. This post assumes installation of picard and an environment variable $PICARD set to the directory containing all .jar files.
 
      java -jar $PICARD/desired.jar [options]
 
@@ -34,14 +36,17 @@ Common picard tools are:
  + **BamIndexStats** - Generates index stats from BAM file. Output identical to `samtools idxstats`
  + **CollectAlignmentSummaryMetrics** - Summary of alignment metrics detailing quality of read alignments
 
-### [bedtools](http://bedtools.readthedocs.io/en/latest/)
-I'm less-familiar with bedtools and will have to update this section in the future. According to the docs, bedtools is a "swiss-army knife" of genomics analysis tasks. It allows "genome arithmetic" to be performed on alignment results: intersect, merge, count, complement, and shuffle genomic intervals from common alignment files. They provide a [tutorial](http://quinlanlab.org/tutorials/bedtools/bedtools.html) to help get started. Command usage follows the samtools format:
+(Above paraphrased from online [Picard tools Documentation](http://broadinstitute.github.io/picard/command-line-overview.html)<sup>[7]</sup>
+
+### [bedtools](http://bedtools.readthedocs.io/en/latest/)<sup>[8]</sup>
+I'm less-familiar with bedtools and will have to update this section in the future. According to their [documentation](http://bedtools.readthedocs.io/en/latest/), bedtools is a "swiss-army knife" of genomics analysis tasks. It allows "genome arithmetic" to be performed on alignment results: intersect, merge, count, complement, and shuffle genomic intervals from common alignment files. They provide a [tutorial](http://quinlanlab.org/tutorials/bedtools/bedtools.html) to help get started. Command usage follows the samtools format:
 
      bedtools <command> [options]
 
 Tools I have used so far:
  + **intersect** - Screen for overlaps between two sets of genomic features
 
+(Above paraphrased from online BEDTools Suite [documentation](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html)<sup>[7]</sup>
 
 ## Sample Usage
 Below I will outline how these tools can be used for genomic analysis, in the context of my current TCR-sequencing project. 
@@ -106,7 +111,7 @@ All of these pre-processing steps are required to delve into the alignment resul
 2. Alignment Summary Metrics (picard)
  * `java -jar $PICARD/CollectAlignmentSummaryMetrics.jar R=$SPIKES I=spikes_spike_1_sortsam.bam O=spikes_spike_1_summarymetrics.txt`
  * `R` refers to the reference genome, in this case the synthetic template reference I constructed
- * There are many metrics recorded in this file:
+ * There are many metrics recorded in this file, below are a subset taken from the [Picard Metrics Definitions](http://broadinstitute.github.io/picard/picard-metric-definitions.html)<sup>[8]</sup> page:
     * **PF_READS** - number of reads that passed Illumina filter.  
     * **PCT_PF_READS** - PF_READS as a percentage of total reads.  
     * **PF_READS_ALIGNED** - number of PF_READS aligned to reference sequence (including ambiguous alignments).  
@@ -173,7 +178,7 @@ There is a lot of redundancy in the stats files. I should pick one and stick wit
 
 ##### Subset Alignment by region
 
-Another application is to subset all of your alignments based on a region in the reference to which they align. Specifically for this project, we can subset by the mouse TRB genes (V, D, and J) so that we can determine how much of our input was what we wanted it to be.
+Another application is to subset all of your alignments based on a region in the reference to which they align. Specifically for this project, we can subset by the mouse TRB genes (V, D, and J) so that we can determine how much of our input was what we wanted it to be, i.e. CDR3 reads that map to TRB genes.
 
 1. The bedtools intersect is the "workhorse" of the bedtools suite. It can compare two or more alignment files and identify regions where features overlap.
 2. We can use this to subset TRB alignments from our overall alignments:
@@ -188,3 +193,12 @@ Another application is to subset all of your alignments based on a region in the
     * Start (base-pair)
     * End (base-pair)
 
+### References
+[1]
+[2]
+[3]
+[4]
+[5]
+[6]
+[7]
+[8]
