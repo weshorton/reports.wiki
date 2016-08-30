@@ -46,7 +46,7 @@ I'm less-familiar with bedtools and will have to update this section in the futu
 Tools I have used so far:
  + **intersect** - Screen for overlaps between two sets of genomic features
 
-(Above paraphrased from online BEDTools Suite [documentation](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html)
+(Above paraphrased from online BEDTools Suite [documentation](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html))
 
 ## Sample Usage
 Below I will outline how these tools can be used for genomic analysis, in the context of my current TCR-sequencing project. 
@@ -194,13 +194,13 @@ Another application is to subset all of your alignments based on a region in the
     * End (base-pair)
 
 ### References
-Sequence Alignment/Map Format Specification [PDF(http://samtools.github.io/hts-specs/SAMv1.pdf)]
-SAMtools [Github](https://github.com/samtools/samtools) and [Man page](http://www.htslib.org/doc/samtools.html)
-Li, Heng, et al. "The Sequence Alignment/Map Format and SAMtools." Bioinformatics. Oxford University Press, 15 Aug. 2009. [link](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2723002/)
-Cerami, Ethan. "SAMtools: Primer / Tutorial." _BioBits_. [link](http://biobits.org/samtools_primer.html)
-Dave Tang [GitHub](https://github.com/davetang) and [BAM link](https://github.com/davetang/learning_bam_file)
-Picard [home](http://broadinstitute.github.io/picard/), [tool documentation](http://broadinstitute.github.io/picard/command-line-overview.html), [metric specifications](http://broadinstitute.github.io/picard/picard-metric-definitions.html), [Flag decoder tool](http://broadinstitute.github.io/picard/explain-flags.html)
-BEDTools [home](http://bedtools.readthedocs.io/en/latest/), [tool suite](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html), [tutorial](http://quinlanlab.org/tutorials/bedtools/bedtools.html)
-Quinlan AR and Hall IM, 2010. BEDTools: a flexible suite of utilities for comparing genomic features. Bioinformatics. 26, 6, pp. 841–842.
-Bolotin, D. A. et al. MiXCR: software for comprehensive adaptive immunity profiling. Nature Methods 12, 380–381 (2015). [docs](http://mixcr.readthedocs.io/en/latest/)
-Pico. "SAMtool Bitwise Flag Meaning Explained: How to Understand Samflags without Pains." A Pillow Diary of an Expatriate Scientist. 25 Aug. 2010. [article link](https://ppotato.wordpress.com/2010/08/25/samtool-bitwise-flag-paired-reads/) [pdf link](https://ppotato.files.wordpress.com/2010/08/sam_output.pdf)
+ * Sequence Alignment/Map Format Specification [PDF(http://samtools.github.io/hts-specs/SAMv1.pdf)]  
+ * SAMtools [Github](https://github.com/samtools/samtools) and [Man page](http://www.htslib.org/doc/samtools.html)  
+ * Li, Heng, et al. "The Sequence Alignment/Map Format and SAMtools." Bioinformatics. Oxford University Press, 15 Aug. 2009. [link](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2723002/)  
+ * Cerami, Ethan. "SAMtools: Primer / Tutorial." _BioBits_. [link](http://biobits.org/samtools_primer.html)  
+ * Dave Tang [GitHub](https://github.com/davetang) and [BAM link](https://github.com/davetang/learning_bam_file)  
+ * Picard [home](http://broadinstitute.github.io/picard/), [tool documentation](http://broadinstitute.github.io/picard/command-line-overview.html), [metric specifications](http://broadinstitute.github.io/picard/picard-metric-definitions.html), [Flag decoder tool](http://broadinstitute.github.io/picard/explain-flags.html)  
+ * BEDTools [home](http://bedtools.readthedocs.io/en/latest/), [tool suite](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html), [tutorial](http://quinlanlab.org/tutorials/bedtools/bedtools.html)  
+ * Quinlan AR and Hall IM, 2010. BEDTools: a flexible suite of utilities for comparing genomic features. Bioinformatics. 26, 6, pp. 841–842.  
+ * Bolotin, D. A. et al. MiXCR: software for comprehensive adaptive immunity profiling. Nature Methods 12, 380–381 (2015). [docs](http://mixcr.readthedocs.io/en/latest/)  
+ * Pico. "SAMtool Bitwise Flag Meaning Explained: How to Understand Samflags without Pains." A Pillow Diary of an Expatriate Scientist. 25 Aug. 2010. [article link](https://ppotato.wordpress.com/2010/08/25/samtool-bitwise-flag-paired-reads/) [pdf link](https://ppotato.files.wordpress.com/2010/08/sam_output.pdf)  
