@@ -49,10 +49,9 @@ Tools I have used so far:
 (Above paraphrased from online BEDTools Suite [documentation](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html))
 
 ## Sample Usage
-Below I will outline how these tools can be used for genomic analysis, in the context of my current TCR-sequencing project. 
-
+Below I will outline how these tools can be used for genomic analysis.
 ### Summary of Project
-As part of this project, we produce FASTQ files containing sequences from t-cell beta receptor genes or synthetic templates. We currently align these sequences using a program called [MiXCR](http://mixcr.readthedocs.io/en/latest/), but would like to check the quality of these alignments using a standard alignment tool, BWA MEM. Our sequencing reads are aligned to either the human genome, mouse genome, and artificial "genome" of VDJ sequences, or an artificial "genome" of synthetic template sequences. There are a number of ways in which we need to check the alignments:
+In standard genomic pipelines, the "raw" data consists of single, or paired-end FASTQ files containing nucleotide sequences of either a specific region of an organism's genome, or the entire genome/transcriptome. My current task is to check the overall alignments of some sequences to a reference genome. There are a number of ways in which we need to check the alignments:
 
  1. Overall alignment quality
   a. How many total reads aligned to each of the genomes?
@@ -105,8 +104,6 @@ All of these pre-processing steps are required to delve into the alignment resul
 1. BAM index stats (picard)
  * `java -jar $PICARD/BamIndexStats.jar I=spikes_spike_1_sortsam.bam > spikes_spike_1.stats.txt`
  * This provides us with the numbers of aligned and unaligned for each "chromosome" in the reference genome.
- * For the VDJ and synthetic template reference "genomes", these stats are not super useful - there are too many "chromosomes" to visually compare.
- * One way to use these data is to compare aligned counts with spike counts generated during our pipeline with count.spikes.R
 
 2. Alignment Summary Metrics (picard)
  * `java -jar $PICARD/CollectAlignmentSummaryMetrics.jar R=$SPIKES I=spikes_spike_1_sortsam.bam O=spikes_spike_1_summarymetrics.txt`
@@ -178,12 +175,12 @@ There is a lot of redundancy in the stats files. I should pick one and stick wit
 
 ##### Subset Alignment by region
 
-Another application is to subset all of your alignments based on a region in the reference to which they align. Specifically for this project, we can subset by the mouse TRB genes (V, D, and J) so that we can determine how much of our input was what we wanted it to be, i.e. CDR3 reads that map to TRB genes.
+Another application is to subset all of your alignments based on a region in the reference to which they align. So if you are interested in a particular gene, or genes, you can use their coordinates in the genome as a reference with which to subset your alignments. 
 
 1. The bedtools intersect is the "workhorse" of the bedtools suite. It can compare two or more alignment files and identify regions where features overlap.
 2. We can use this to subset TRB alignments from our overall alignments:
 
-    `bedtools intersect -abam DNA160609LC_mouse_56_sortsam.txt -b target_region.bed > intersect.bam`
+    `bedtools intersect -abam myDNA_mouse_56_sortsam.txt -b target_region.bed > intersect.bam`
 
 3. `-abam` specifies that the input file is a bam file
 4. `-b target_region.bed` is the file that our input will be compared against
@@ -202,5 +199,4 @@ Another application is to subset all of your alignments based on a region in the
  * Picard [home](http://broadinstitute.github.io/picard/), [tool documentation](http://broadinstitute.github.io/picard/command-line-overview.html), [metric specifications](http://broadinstitute.github.io/picard/picard-metric-definitions.html), [Flag decoder tool](http://broadinstitute.github.io/picard/explain-flags.html)  
  * BEDTools [home](http://bedtools.readthedocs.io/en/latest/), [tool suite](http://bedtools.readthedocs.io/en/latest/content/bedtools-suite.html), [tutorial](http://quinlanlab.org/tutorials/bedtools/bedtools.html)  
  * Quinlan AR and Hall IM, 2010. BEDTools: a flexible suite of utilities for comparing genomic features. Bioinformatics. 26, 6, pp. 841–842.  
- * Bolotin, D. A. et al. MiXCR: software for comprehensive adaptive immunity profiling. Nature Methods 12, 380–381 (2015). [docs](http://mixcr.readthedocs.io/en/latest/)  
  * Pico. "SAMtool Bitwise Flag Meaning Explained: How to Understand Samflags without Pains." A Pillow Diary of an Expatriate Scientist. 25 Aug. 2010. [article link](https://ppotato.wordpress.com/2010/08/25/samtool-bitwise-flag-paired-reads/) [pdf link](https://ppotato.files.wordpress.com/2010/08/sam_output.pdf)  
